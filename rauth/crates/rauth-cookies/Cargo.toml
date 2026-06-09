@@ -1,0 +1,12 @@
+[package]
+name = "rauth-cookies"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+rauth-core = { path = "../rauth-core" }
+rauth-crypto = { path = "../rauth-crypto" }
+serde = { workspace = true }
+thiserror = { workspace = true }
+tracing = { workspace = true }
+chrono = { workspace = true }

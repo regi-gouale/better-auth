@@ -1,0 +1,49 @@
+[package]
+name = "rauth"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+rauth-core = { path = "../rauth-core" }
+rauth-crypto = { path = "../rauth-crypto" }
+rauth-db = { path = "../rauth-db" }
+rauth-cookies = { path = "../rauth-cookies" }
+
+# Async
+tokio = { workspace = true }
+async-trait = { workspace = true }
+futures = { workspace = true }
+
+# HTTP
+axum = { workspace = true }
+axum-extra = { workspace = true }
+tower = { workspace = true }
+tower-http = { workspace = true }
+http = { workspace = true }
+
+# Serialization
+serde = { workspace = true }
+serde_json = { workspace = true }
+
+# Errors
+thiserror = { workspace = true }
+anyhow = { workspace = true }
+
+# Time
+chrono = { workspace = true }
+
+# Regex
+regex = { workspace = true }
+
+# Tracing
+tracing = { workspace = true }
+
+# HTTP client (for OAuth)
+reqwest = { version = "0.12", features = ["json", "rustls-tls"], default-features = false }
+
+# URL parsing
+url = { workspace = true }
+
+# Misc
+once_cell = { workspace = true }
+dashmap = { workspace = true }

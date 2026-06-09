@@ -1,0 +1,31 @@
+[package]
+name = "rauth-crypto"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+# Crypto
+hmac = { workspace = true }
+sha2 = { workspace = true }
+scrypt = { workspace = true }
+rand = { workspace = true }
+hex = { workspace = true }
+base64 = { workspace = true }
+chacha20poly1305 = { workspace = true }
+hkdf = { workspace = true }
+aes = { workspace = true }
+cbc = { workspace = true }
+
+# JWT
+jsonwebtoken = { workspace = true }
+
+# Serialization
+serde = { workspace = true }
+serde_json = { workspace = true }
+
+# Error
+thiserror = { workspace = true }
+anyhow = { workspace = true }
+
+# Time
+chrono = { workspace = true }
