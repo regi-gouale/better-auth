@@ -73,6 +73,17 @@ async fn main() {
 }
 ```
 
+    ## Example app
+
+    The workspace also includes a runnable sample app at [crates/rauth/examples/basic-axum.rs](crates/rauth/examples/basic-axum.rs).
+
+    Run it with:
+
+    ```bash
+    cd rauth
+    cargo run --example basic-axum
+    ```
+
 ## API Endpoints
 
 All endpoints are mounted under `/api/auth` by default.
