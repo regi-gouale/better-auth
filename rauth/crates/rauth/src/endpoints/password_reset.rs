@@ -1,18 +1,17 @@
 use axum::{
     extract::{Path, Query, State},
-    http::{HeaderMap, StatusCode},
+    http::StatusCode,
     response::{IntoResponse, Redirect, Response},
     Json,
 };
 use std::sync::Arc;
-use serde::{Deserialize, Serialize};
+use serde::Deserialize;
 use serde_json::json;
 use chrono::{Duration, Utc};
 use rauth_core::{error::AuthError, models::verification::Verification};
 use rauth_crypto::{password::hash_password, utils::generate_token};
 use rauth_db::adapter::{UpdateAccountData};
 use crate::context::AppContext;
-use rauth_cookies::utils::{parse_cookies, unsign_cookie_value};
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]

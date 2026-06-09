@@ -7,7 +7,7 @@ use axum::{
 use std::sync::Arc;
 use serde::{Deserialize, Serialize};
 use serde_json::json;
-use chrono::{Duration, Utc};
+use chrono::Utc;
 use rauth_core::{
     error::AuthError,
     models::{account::Account, user::User},
@@ -18,7 +18,6 @@ use rauth_crypto::{
     utils::generate_id,
 };
 use crate::context::AppContext;
-use rauth_cookies::utils::{parse_cookies, unsign_cookie_value};
 
 #[derive(Debug, Deserialize, Serialize, Clone)]
 #[serde(rename_all = "camelCase")]
@@ -255,7 +254,7 @@ async fn find_or_create_oauth_user(
 
 pub async fn link_social(
     State(ctx): State<Arc<AppContext>>,
-    headers: HeaderMap,
+    _headers: HeaderMap,
     Json(body): Json<SignInSocialBody>,
 ) -> Response {
     // Similar to sign_in_social but with link mode

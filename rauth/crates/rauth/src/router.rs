@@ -5,7 +5,6 @@ use axum::{
 };
 use crate::context::AppContext;
 use crate::endpoints::*;
-use crate::middleware::origin_check::origin_check_layer;
 
 pub fn build_router(ctx: Arc<AppContext>) -> Router {
     let base = ctx.base_path().to_string();
@@ -30,6 +29,11 @@ pub fn build_router(ctx: Arc<AppContext>) -> Router {
         .route("/change-password", post(update_user::change_password))
         .route("/change-email", post(update_user::change_email))
         .route("/delete-user", post(update_user::delete_user))
+        // Two factor
+        .route("/two-factor/generate-secret", post(two_factor::generate_secret))
+        .route("/two-factor/confirm-setup", post(two_factor::confirm_setup))
+        .route("/two-factor/verify-otp", post(two_factor::verify_otp))
+        .route("/two-factor/disable", post(two_factor::disable_two_factor))
         // Email verification
         .route("/send-verification-email", post(email_verification::send_verification_email))
         .route("/verify-email", get(email_verification::verify_email))

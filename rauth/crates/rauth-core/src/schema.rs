@@ -94,6 +94,17 @@ pub fn get_base_schema() -> AuthSchema {
                     FieldSchema { name: "updatedAt".to_string(), field_type: FieldType::Date, required: true, returned: true, input: false, unique: false, references: None },
                 ],
             },
+            TableSchema {
+                name: "two_factor".to_string(),
+                fields: vec![
+                    FieldSchema { name: "id".to_string(), field_type: FieldType::String, required: true, returned: true, input: false, unique: true, references: None },
+                    FieldSchema { name: "userId".to_string(), field_type: FieldType::String, required: true, returned: true, input: false, unique: true, references: Some(Reference { table: "user".to_string(), field: "id".to_string() }) },
+                    FieldSchema { name: "secret".to_string(), field_type: FieldType::String, required: true, returned: false, input: false, unique: false, references: None },
+                    FieldSchema { name: "verified".to_string(), field_type: FieldType::Boolean, required: true, returned: true, input: false, unique: false, references: None },
+                    FieldSchema { name: "createdAt".to_string(), field_type: FieldType::Date, required: true, returned: true, input: false, unique: false, references: None },
+                    FieldSchema { name: "updatedAt".to_string(), field_type: FieldType::Date, required: true, returned: true, input: false, unique: false, references: None },
+                ],
+            },
         ],
     }
 }

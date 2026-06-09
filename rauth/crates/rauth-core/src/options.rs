@@ -21,6 +21,8 @@ pub struct BetterAuthOptions {
     pub social_providers: Vec<Arc<dyn crate::plugin::SocialProvider>>,
     /// Plugins
     pub plugins: Vec<Arc<dyn crate::plugin::AuthPlugin>>,
+    /// 2FA configuration
+    pub two_factor: TwoFactorConfig,
     /// Email sender (for verification, password reset)
     pub email_sender: Option<Arc<dyn EmailSender>>,
     /// Password configuration
@@ -43,6 +45,7 @@ impl Default for BetterAuthOptions {
             rate_limit: RateLimitConfig::default(),
             social_providers: vec![],
             plugins: vec![],
+            two_factor: TwoFactorConfig::default(),
             email_sender: None,
             password: PasswordConfig::default(),
             skip_csrf_check: false,
@@ -190,6 +193,27 @@ impl Default for RateLimitConfig {
             enabled: true,
             window: 60,
             max: 100,
+        }
+    }
+}
+
+#[derive(Debug, Clone)]
+pub struct TwoFactorConfig {
+    pub enabled: bool,
+    pub otp_expiry_seconds: u64,
+    pub trust_device_max_age_seconds: u64,
+    pub otp_digits: usize,
+    pub issuer: String,
+}
+
+impl Default for TwoFactorConfig {
+    fn default() -> Self {
+        Self {
+            enabled: true,
+            otp_expiry_seconds: 600,
+            trust_device_max_age_seconds: 60 * 60 * 24 * 30,
+            otp_digits: 6,
+            issuer: "rauth".to_string(),
         }
     }
 }

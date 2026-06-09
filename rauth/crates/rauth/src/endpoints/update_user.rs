@@ -5,9 +5,9 @@ use axum::{
     Json,
 };
 use std::sync::Arc;
-use serde::{Deserialize, Serialize};
+use serde::Deserialize;
 use serde_json::json;
-use rauth_core::{error::AuthError, models::user::User};
+use rauth_core::error::AuthError;
 use rauth_crypto::password::{hash_password, verify_password};
 use rauth_db::adapter::{UpdateAccountData, UpdateUserData};
 use crate::context::AppContext;
@@ -131,9 +131,9 @@ pub struct ChangeEmailBody {
 }
 
 pub async fn change_email(
-    State(ctx): State<Arc<AppContext>>,
-    headers: HeaderMap,
-    Json(body): Json<ChangeEmailBody>,
+    State(_ctx): State<Arc<AppContext>>,
+    _headers: HeaderMap,
+    Json(_body): Json<ChangeEmailBody>,
 ) -> Response {
     // TODO: send verification email with JWT containing {email: newEmail, updateTo: currentEmail}
     (StatusCode::OK, Json(json!({ "success": true, "message": "Verification email sent" }))).into_response()

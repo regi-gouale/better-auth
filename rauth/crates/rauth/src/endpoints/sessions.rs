@@ -9,7 +9,6 @@ use serde::Deserialize;
 use serde_json::json;
 use crate::context::AppContext;
 use rauth_cookies::utils::{parse_cookies, unsign_cookie_value};
-use rauth_core::error::AuthError;
 
 fn get_session_token(headers: &HeaderMap, ctx: &AppContext) -> Option<String> {
     let cookie_header = headers.get("cookie").and_then(|v| v.to_str().ok())?;

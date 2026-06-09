@@ -4,10 +4,12 @@ use axum::{
     response::{IntoResponse, Response},
     Json,
 };
+use chrono::{Duration, Utc};
 use std::sync::Arc;
 use serde::{Deserialize, Serialize};
-use rauth_core::{error::AuthError, models::user::User};
+use rauth_core::{error::AuthError, models::{user::User, verification::Verification}};
 use rauth_crypto::password::verify_password;
+use rauth_crypto::utils::generate_id;
 use crate::context::AppContext;
 
 #[derive(Debug, Deserialize)]
@@ -24,6 +26,8 @@ pub struct SignInEmailBody {
 pub struct SignInEmailResponse {
     pub token: String,
     pub user: User,
+    pub two_factor_required: bool,
+    pub two_factor_token: Option<String>,
 }
 
 pub async fn sign_in_email(
@@ -78,9 +82,29 @@ async fn handle_sign_in_email(
         .and_then(|v| v.to_str().ok())
         .map(String::from);
     let remember_me = body.remember_me.unwrap_or(true);
+    if ctx.db.find_two_factor_by_user_id(&user.id).await?.is_some() {
+        let token = generate_id();
+        let now = Utc::now();
+        let verification = Verification {
+            id: generate_id(),
+            identifier: format!("2fa_challenge:{}", token),
+            value: user.id.clone(),
+            expires_at: now + Duration::minutes(10),
+            created_at: now,
+            updated_at: now,
+        };
+        ctx.db.create_verification(verification).await?;
+        return Ok(SignInEmailResponse {
+            token: String::new(),
+            user,
+            two_factor_required: true,
+            two_factor_token: Some(token),
+        });
+    }
+
     let session = ctx.db.create_session(&user.id, ip, ua, remember_me).await?;
 
-    Ok(SignInEmailResponse { token: session.token, user })
+    Ok(SignInEmailResponse { token: session.token, user, two_factor_required: false, two_factor_token: None })
 }
 
 fn error_response(err: AuthError) -> Response {

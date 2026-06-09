@@ -1,10 +1,10 @@
 use async_trait::async_trait;
 use chrono::{DateTime, Utc};
-use serde_json::Value;
 use thiserror::Error;
 use rauth_core::models::{
     account::Account,
     session::Session,
+    two_factor::TwoFactor,
     user::User,
     verification::Verification,
     rate_limit::RateLimit,
@@ -61,6 +61,13 @@ pub trait DbAdapter: Send + Sync + 'static {
     async fn delete_verification_by_identifier(&self, identifier: &str) -> Result<(), DbAdapterError>;
     async fn delete_expired_verifications(&self) -> Result<(), DbAdapterError>;
 
+    // ─── Two Factor ─────────────────────────────────────────────────────────
+
+    async fn create_two_factor(&self, two_factor: TwoFactor) -> Result<TwoFactor, DbAdapterError>;
+    async fn find_two_factor_by_user_id(&self, user_id: &str) -> Result<Option<TwoFactor>, DbAdapterError>;
+    async fn update_two_factor(&self, id: &str, data: UpdateTwoFactorData) -> Result<TwoFactor, DbAdapterError>;
+    async fn delete_two_factor_by_user_id(&self, user_id: &str) -> Result<(), DbAdapterError>;
+
     // ─── Rate Limit ──────────────────────────────────────────────────────────
 
     async fn get_rate_limit(&self, key: &str) -> Result<Option<RateLimit>, DbAdapterError>;
@@ -92,4 +99,10 @@ pub struct UpdateAccountData {
     pub refresh_token_expires_at: Option<Option<DateTime<Utc>>>,
     pub scope: Option<Option<String>>,
     pub password: Option<Option<String>>,
+}
+
+#[derive(Debug, Default, Clone)]
+pub struct UpdateTwoFactorData {
+    pub secret: Option<String>,
+    pub verified: Option<bool>,
 }

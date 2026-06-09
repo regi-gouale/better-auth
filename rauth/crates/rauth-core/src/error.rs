@@ -55,6 +55,18 @@ pub enum AuthError {
     #[error("Cannot unlink last account")]
     CannotDeleteLastAccount,
 
+    // Two factor
+    #[error("Two factor authentication required")]
+    TwoFactorRequired,
+    #[error("Invalid two factor code")]
+    InvalidTwoFactorCode,
+    #[error("Two factor authentication is not enabled")]
+    TwoFactorNotEnabled,
+    #[error("Two factor authentication is already enabled")]
+    TwoFactorAlreadyEnabled,
+    #[error("Invalid two factor verification cookie")]
+    InvalidTwoFactorCookie,
+
     // Rate Limit
     #[error("Too many requests")]
     TooManyRequests,
@@ -77,11 +89,13 @@ impl AuthError {
             AuthError::Unauthorized | AuthError::CsrfValidationFailed | AuthError::OriginNotTrusted => 401,
             AuthError::UserAlreadyExists | AuthError::InvalidEmail | AuthError::InvalidPassword
             | AuthError::PasswordTooShort | AuthError::PasswordTooLong | AuthError::InvalidEmailOrPassword => 422,
+            AuthError::InvalidTwoFactorCode => 422,
             AuthError::TooManyRequests => 429,
             AuthError::NotFound | AuthError::UserNotFound | AuthError::SessionNotFound => 404,
             AuthError::SessionExpired | AuthError::InvalidToken | AuthError::TokenExpired | AuthError::OAuthStateMismatch => 401,
             AuthError::EmailPasswordSignUpDisabled => 403,
             AuthError::CannotDeleteLastAccount => 400,
+            AuthError::TwoFactorRequired | AuthError::TwoFactorNotEnabled | AuthError::TwoFactorAlreadyEnabled | AuthError::InvalidTwoFactorCookie => 401,
             _ => 500,
         }
     }

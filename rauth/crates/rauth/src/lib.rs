@@ -17,6 +17,7 @@ pub mod endpoints {
     pub mod sign_out;
     pub mod sign_up;
     pub mod social;
+    pub mod two_factor;
     pub mod update_user;
     pub mod health;
 }

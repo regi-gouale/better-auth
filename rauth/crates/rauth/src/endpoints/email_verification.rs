@@ -11,7 +11,6 @@ use rauth_core::error::AuthError;
 use rauth_crypto::jwt::{sign_jwt, verify_jwt};
 use rauth_db::adapter::UpdateUserData;
 use crate::context::AppContext;
-use rauth_cookies::utils::parse_cookies;
 
 #[derive(Deserialize, serde::Serialize, Clone)]
 struct EmailVerificationPayload {
@@ -102,6 +101,6 @@ pub async fn verify_email(
         UpdateUserData { email_verified: Some(true), ..Default::default() }
     ).await {
         Ok(_) => Redirect::temporary(callback).into_response(),
-        Err(e) => Redirect::temporary(&format!("{}?error=INTERNAL_ERROR", callback)).into_response(),
+        Err(_e) => Redirect::temporary(&format!("{}?error=INTERNAL_ERROR", callback)).into_response(),
     }
 }

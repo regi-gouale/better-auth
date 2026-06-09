@@ -1,6 +1,8 @@
-use std::collections::HashMap;
+use std::{any::Any, collections::HashMap, sync::Arc};
 use async_trait::async_trait;
 use serde_json::Value;
+
+use crate::context::AuthContext;
 
 /// Trait that all authentication plugins must implement
 #[async_trait]
@@ -8,6 +10,12 @@ pub trait AuthPlugin: Send + Sync {
     fn id(&self) -> &'static str;
     fn version(&self) -> Option<&'static str> {
         None
+    }
+
+    fn as_any(&self) -> &dyn Any;
+
+    async fn init(&self, _context: Arc<AuthContext>) -> anyhow::Result<()> {
+        Ok(())
     }
 }
 

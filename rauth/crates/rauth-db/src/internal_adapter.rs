@@ -3,10 +3,10 @@ use std::sync::Arc;
 use chrono::{Duration, Utc};
 use rauth_core::{
     error::AuthError,
-    models::{account::Account, session::Session, user::User, verification::Verification},
+    models::{account::Account, session::Session, two_factor::TwoFactor, user::User, verification::Verification},
     options::SessionConfig,
 };
-use crate::adapter::{DbAdapter, DbAdapterError, SessionWithUser, UpdateSessionData, UpdateUserData};
+use crate::adapter::{DbAdapter, DbAdapterError, SessionWithUser, UpdateSessionData, UpdateTwoFactorData, UpdateUserData};
 use rauth_crypto::utils::generate_id;
 
 /// Higher-level adapter wrapping `DbAdapter` with business logic.
@@ -210,6 +210,34 @@ impl InternalAdapter {
     pub async fn delete_verification_by_identifier(&self, identifier: &str) -> Result<(), AuthError> {
         self.adapter
             .delete_verification_by_identifier(identifier)
+            .await
+            .map_err(|e| AuthError::DatabaseError(e.to_string()))
+    }
+
+    pub async fn create_two_factor(&self, two_factor: TwoFactor) -> Result<TwoFactor, AuthError> {
+        self.adapter
+            .create_two_factor(two_factor)
+            .await
+            .map_err(|e| AuthError::DatabaseError(e.to_string()))
+    }
+
+    pub async fn find_two_factor_by_user_id(&self, user_id: &str) -> Result<Option<TwoFactor>, AuthError> {
+        self.adapter
+            .find_two_factor_by_user_id(user_id)
+            .await
+            .map_err(|e| AuthError::DatabaseError(e.to_string()))
+    }
+
+    pub async fn update_two_factor(&self, id: &str, data: UpdateTwoFactorData) -> Result<TwoFactor, AuthError> {
+        self.adapter
+            .update_two_factor(id, data)
+            .await
+            .map_err(|e| AuthError::DatabaseError(e.to_string()))
+    }
+
+    pub async fn delete_two_factor_by_user_id(&self, user_id: &str) -> Result<(), AuthError> {
+        self.adapter
+            .delete_two_factor_by_user_id(user_id)
             .await
             .map_err(|e| AuthError::DatabaseError(e.to_string()))
     }

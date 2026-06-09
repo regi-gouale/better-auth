@@ -62,6 +62,17 @@ CREATE TABLE IF NOT EXISTS "rate_limit" (
     count INTEGER NOT NULL DEFAULT 0,
     last_request TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS "two_factor" (
+    id TEXT PRIMARY KEY NOT NULL,
+    user_id TEXT NOT NULL UNIQUE REFERENCES "user"(id) ON DELETE CASCADE,
+    secret TEXT NOT NULL,
+    verified INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS "two_factor_user_id_idx" ON "two_factor"(user_id);
 "#;
 
 pub const POSTGRES_MIGRATIONS: &str = r#"
@@ -125,4 +136,15 @@ CREATE TABLE IF NOT EXISTS "rate_limit" (
     count BIGINT NOT NULL DEFAULT 0,
     last_request TIMESTAMPTZ NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS "two_factor" (
+    id TEXT PRIMARY KEY NOT NULL,
+    user_id TEXT NOT NULL UNIQUE REFERENCES "user"(id) ON DELETE CASCADE,
+    secret TEXT NOT NULL,
+    verified BOOLEAN NOT NULL DEFAULT FALSE,
+    created_at TIMESTAMPTZ NOT NULL,
+    updated_at TIMESTAMPTZ NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS two_factor_user_id_idx ON two_factor(user_id);
 "#;

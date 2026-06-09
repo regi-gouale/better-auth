@@ -6,10 +6,11 @@ use rauth_core::models::{
     account::Account,
     rate_limit::RateLimit,
     session::Session,
+    two_factor::TwoFactor,
     user::User,
     verification::Verification,
 };
-use crate::adapter::{DbAdapter, DbAdapterError, SessionWithUser, UpdateAccountData, UpdateSessionData, UpdateUserData};
+use crate::adapter::{DbAdapter, DbAdapterError, SessionWithUser, UpdateAccountData, UpdateSessionData, UpdateTwoFactorData, UpdateUserData};
 
 pub struct SqliteAdapter {
     pool: Arc<SqlitePool>,
@@ -422,6 +423,82 @@ impl DbAdapter for SqliteAdapter {
     async fn delete_expired_verifications(&self) -> Result<(), DbAdapterError> {
         sqlx::query(r#"DELETE FROM "verification" WHERE expires_at < ?1"#)
             .bind(Utc::now().to_rfc3339())
+            .execute(self.pool.as_ref())
+            .await
+            .map_err(|e| DbAdapterError::Db(e.to_string()))?;
+        Ok(())
+    }
+
+    async fn create_two_factor(&self, two_factor: TwoFactor) -> Result<TwoFactor, DbAdapterError> {
+        sqlx::query(
+            r#"INSERT INTO "two_factor" (id, user_id, secret, verified, created_at, updated_at)
+               VALUES (?1, ?2, ?3, ?4, ?5, ?6)"#,
+        )
+        .bind(&two_factor.id)
+        .bind(&two_factor.user_id)
+        .bind(&two_factor.secret)
+        .bind(two_factor.verified as i32)
+        .bind(two_factor.created_at.to_rfc3339())
+        .bind(two_factor.updated_at.to_rfc3339())
+        .execute(self.pool.as_ref())
+        .await
+        .map_err(|e| DbAdapterError::Db(e.to_string()))?;
+        Ok(two_factor)
+    }
+
+    async fn find_two_factor_by_user_id(&self, user_id: &str) -> Result<Option<TwoFactor>, DbAdapterError> {
+        let row = sqlx::query(r#"SELECT * FROM "two_factor" WHERE user_id = ?1"#)
+            .bind(user_id)
+            .fetch_optional(self.pool.as_ref())
+            .await
+            .map_err(|e| DbAdapterError::Db(e.to_string()))?;
+        Ok(row.map(|r| TwoFactor {
+            id: r.get("id"),
+            user_id: r.get("user_id"),
+            secret: r.get("secret"),
+            verified: r.get::<i32, _>("verified") != 0,
+            created_at: parse_datetime(r.get("created_at")),
+            updated_at: parse_datetime(r.get("updated_at")),
+        }))
+    }
+
+    async fn update_two_factor(&self, id: &str, data: UpdateTwoFactorData) -> Result<TwoFactor, DbAdapterError> {
+        if let Some(secret) = data.secret {
+            sqlx::query(r#"UPDATE "two_factor" SET secret = ?1, updated_at = ?2 WHERE id = ?3"#)
+                .bind(secret)
+                .bind(Utc::now().to_rfc3339())
+                .bind(id)
+                .execute(self.pool.as_ref())
+                .await
+                .map_err(|e| DbAdapterError::Db(e.to_string()))?;
+        }
+        if let Some(verified) = data.verified {
+            sqlx::query(r#"UPDATE "two_factor" SET verified = ?1, updated_at = ?2 WHERE id = ?3"#)
+                .bind(verified as i32)
+                .bind(Utc::now().to_rfc3339())
+                .bind(id)
+                .execute(self.pool.as_ref())
+                .await
+                .map_err(|e| DbAdapterError::Db(e.to_string()))?;
+        }
+        let row = sqlx::query(r#"SELECT * FROM "two_factor" WHERE id = ?1"#)
+            .bind(id)
+            .fetch_one(self.pool.as_ref())
+            .await
+            .map_err(|e| DbAdapterError::Db(e.to_string()))?;
+        Ok(TwoFactor {
+            id: row.get("id"),
+            user_id: row.get("user_id"),
+            secret: row.get("secret"),
+            verified: row.get::<i32, _>("verified") != 0,
+            created_at: parse_datetime(row.get("created_at")),
+            updated_at: parse_datetime(row.get("updated_at")),
+        })
+    }
+
+    async fn delete_two_factor_by_user_id(&self, user_id: &str) -> Result<(), DbAdapterError> {
+        sqlx::query(r#"DELETE FROM "two_factor" WHERE user_id = ?1"#)
+            .bind(user_id)
             .execute(self.pool.as_ref())
             .await
             .map_err(|e| DbAdapterError::Db(e.to_string()))?;

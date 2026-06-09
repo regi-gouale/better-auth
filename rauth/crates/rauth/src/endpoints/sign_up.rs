@@ -8,8 +8,6 @@ use std::sync::Arc;
 use serde::{Deserialize, Serialize};
 use rauth_core::{error::AuthError, models::user::User};
 use rauth_crypto::{password::hash_password, utils::generate_id};
-use rauth_db::adapter::UpdateAccountData;
-use chrono::Utc;
 use rauth_core::models::account::Account;
 use crate::context::AppContext;
 

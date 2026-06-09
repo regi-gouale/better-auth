@@ -2,7 +2,6 @@
 // Implement the SocialProvider trait for popular providers.
 
 use async_trait::async_trait;
-use std::collections::HashMap;
 use reqwest::Client;
 use rauth_core::plugin::{
     AuthorizationUrl, AuthorizationUrlParams, OAuth2Tokens, OAuth2UserInfo,
